@@ -7,7 +7,7 @@ using WebApi.DTO;
 using WebApi.Models;
 using Xunit;
 
-namespace WebApi.Tests
+namespace WebApi.Tests.ControllerTests
 {
     public class EmployeesControllerTests
     {
