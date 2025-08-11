@@ -1,0 +1,15 @@
+#Visual Studio
+**/.vs
+/.user
+**/.suo
+**/*.csproj.user
+
+#Build output
+**/bin
+**/obj
+/.dll
+**/.pdb
+/*.exe
+
+#Logs, DB
+**/logs
