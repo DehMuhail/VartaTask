@@ -23,6 +23,18 @@ public class Program
             var builder = WebApplication.CreateBuilder(args);
             builder.Host.UseSerilog();
 
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("VartaDev", p => p
+                    .WithOrigins(
+                        "http://localhost:5173"
+
+                    )
+                    .AllowAnyHeader()
+                    .AllowAnyMethod()
+                );
+            });
+
             builder.Services
                 .AddControllers()
                 .AddJsonOptions(o =>
@@ -38,6 +50,12 @@ public class Program
                     ServerVersion.AutoDetect(builder.Configuration.GetConnectionString("DefaultConnection")));
             });
 
+            var conn = builder.Configuration.GetConnectionString("DefaultConnection");
+            builder.Services.AddDbContext<AppDbContext>(options =>
+            {
+                options.UseMySql(conn, ServerVersion.AutoDetect(conn));
+            });
+
             var app = builder.Build();
 
             app.UseSerilogRequestLogging();
@@ -45,7 +63,12 @@ public class Program
             app.UseSwagger();
             app.UseSwaggerUI();
 
+
+
             app.UseHttpsRedirection();
+
+            app.UseCors("VartaDev");
+
             app.UseAuthorization();
             app.MapControllers();
 

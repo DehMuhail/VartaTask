@@ -7,9 +7,13 @@
 #Build output
 **/bin
 **/obj
-/.dll
-**/.pdb
-/*.exe
 
 #Logs, DB
 **/logs
+
+# Node / Vite
+node_modules/
+dist/
+.vite/
+.eslintcache
+*.tsbuildinfo
