@@ -8,6 +8,9 @@ export function usePageTitle(appName = "Varta") {
       "/": "Співробітники",
       "/employees": "Співробітники",
       "/departments": "Підрозділи",
+      "/rooms": "Приміщення",
+      "/access": "Доступ департаментів",
+      "/events": "Події",
     };
     const key = Object.keys(map).find(k => pathname.startsWith(k)) ?? "/";
     document.title = `${appName} — ${map[key]}`;

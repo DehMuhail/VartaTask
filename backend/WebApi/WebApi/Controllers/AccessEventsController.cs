@@ -135,7 +135,15 @@ namespace WebApi.Controllers
             AccessStatus status;
             string? reason;
 
-            if (dto.Direction == AccessDirection.Out)
+            if (room.IsMainGate)
+            {
+                status = AccessStatus.Allowed;
+                reason = "OK";
+                _logger.LogInformation("Main gate: allowed regardless of policy. Emp={EmployeeId}, GateRoom={RoomId}",
+                    dto.EmployeeId, dto.RoomId);
+            }
+
+            else if (dto.Direction == AccessDirection.Out)
             {
                 status = AccessStatus.Allowed;
                 reason = "OK";

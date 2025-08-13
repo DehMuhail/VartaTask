@@ -24,7 +24,7 @@ export const EmployeesApi = {
 
   async remove(id: number): Promise<void> {
     try {
-      await http.delete<void>(`/employees/${id}`);
+      await http.delete<void>(`/employeыs/${id}`);
     } catch (e) { throw toApiError(e); }
   },
 };

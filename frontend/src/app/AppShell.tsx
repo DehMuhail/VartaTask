@@ -4,6 +4,10 @@ import Sidebar from "../shared/ui/sidebar";
 import { usePageTitle } from "./usePageTitle";
 import EmployeesPage from "../pages/EmployeesPage";
 import DepartmentsPage from "../pages/DepartmentsPage";
+import RoomsPage from "../pages/RoomsPage.tsx";
+import AccessRulesPage from "../pages/AccessRulesPage";
+import AccessEventsPage from "../pages/AccessEventsPage";
+import AnalyticsPage from "../pages/AnalyticsPage";
 
 export default function AppShell() {
   usePageTitle("Varta");
@@ -18,6 +22,10 @@ export default function AppShell() {
             <Route path="/" element={<EmployeesPage />} />
             <Route path="/employees" element={<EmployeesPage />} />
             <Route path="/departments" element={<DepartmentsPage />} />
+            <Route path="/rooms" element={<RoomsPage />} />
+            <Route path="/access" element={<AccessRulesPage />} />
+            <Route path="/events" element={<AccessEventsPage />} />
+            <Route path="/analytics" element={<AnalyticsPage />} />
           </Routes>
         </main>
       </div>

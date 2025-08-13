@@ -13,6 +13,15 @@ export default function Sidebar() {
           <button className="btn btn-sm" onClick={() => nav("/departments#new")}>
             Створити підрозділ
           </button>
+          <button className="btn btn-sm" onClick={() => nav("/rooms#new")}>
+            Створити приміщення
+          </button>
+          <button className="btn btn-sm" onClick={() => nav("/access#new")}>
+            Створити доступ департаменту
+          </button>
+          <button className="btn btn-sm" onClick={() => nav("/events#new")}>
+            Створити подію
+          </button>
         </div>
       </div>
     </aside>
