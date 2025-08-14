@@ -54,7 +54,7 @@ export default function AutocompleteSelect<T>(props: AutocompleteSelectProps<T>)
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { if (value) setQuery(getOptionLabel(value)); }, [value, getOptionLabel]);
+   useEffect(() => {setQuery(value ? getOptionLabel(value) : "");}, [value, getOptionLabel]);
 
   useEffect(() => {
     let cancelled = false;
@@ -63,8 +63,10 @@ export default function AutocompleteSelect<T>(props: AutocompleteSelectProps<T>)
       try {
         const list = await fetchOptions(debounced.trim());
         if (!cancelled) setOptions(list);
-      } catch { if (!cancelled) setOptions([]); }
-      finally { if (!cancelled) setLoading(false); }
+      } catch { 
+        if (!cancelled) setOptions([]); }
+      finally {
+        if (!cancelled) setLoading(false); }
     })();
     return () => { cancelled = true; };
   }, [debounced, fetchOptions]);
@@ -74,7 +76,7 @@ export default function AutocompleteSelect<T>(props: AutocompleteSelectProps<T>)
       if (!rootRef.current) return;
       if (!rootRef.current.contains(e.target as Node)) {
         setOpen(false);
-        if (value) setQuery(getOptionLabel(value));
+        setQuery(value ? getOptionLabel(value) : "");
       }
     };
     document.addEventListener("mousedown", onDoc);

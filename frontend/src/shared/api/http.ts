@@ -1,6 +1,6 @@
 import axios, { AxiosError } from "axios";
 
-const baseURL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api";
+const baseURL = import.meta.env.VITE_API_BASE_URL || "https://localhost:7137/api"; //to make it work without .env file 
 
 export const http = axios.create({
   baseURL,
