@@ -4,6 +4,7 @@ import { EmployeesApi } from "../entities/employees/api";
 import type { EmployeeCreateDTO, EmployeeReadDTO } from "../entities/employees/types";
 import { DepartmentsApi } from "../entities/departments/api";
 import type { DepartmentReadDTO } from "../entities/departments/types";
+import AutocompleteSelect from "../shared/ui/autocompleteselect";
 
 export default function EmployeesPage() {
   const { search, hash } = useLocation();
@@ -121,6 +122,14 @@ export default function EmployeesPage() {
     }
   }
 
+  const selectedDeptCreate = deps.find(d => d.id === (form.departmentId ?? 0)) ?? null;
+
+  const fetchDepartments = async (query: string): Promise<DepartmentReadDTO[]> => {
+    const ql = query.trim().toLowerCase();
+    if (!ql) return deps;
+    return deps.filter(d => d.name.toLowerCase().includes(ql));
+  };
+
   return (
     <section className="max-w-7xl mx-auto">
       <div className="breadcrumbs text-sm"><ul><li>Головна</li><li>Співробітники</li></ul></div>
@@ -205,17 +214,18 @@ export default function EmployeesPage() {
               <span className="label-text">Посада *</span>
               <input className="input input-bordered" value={form.position} onChange={(e)=>setForm(f=>({...f, position: e.target.value}))} />
             </label>
-            <label className="form-control md:col-span-2">
-              <span className="label-text">Підрозділ *</span>
-              <select
-                className="select select-bordered"
-                value={form.departmentId ?? 0}
-                onChange={(e)=>setForm(f=>({...f, departmentId: Number(e.target.value) || null}))}
-              >
-                <option value={0} disabled>Оберіть підрозділ</option>
-                {deps.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
-              </select>
-            </label>
+                  <div className="md:col-span-2">
+              <AutocompleteSelect<DepartmentReadDTO>
+                label="Підрозділ"
+                value={selectedDeptCreate}
+                onChange={(d) => setForm(f => ({ ...f, departmentId: d ? d.id : null }))}
+                fetchOptions={fetchDepartments}
+                getOptionLabel={(d) => d.name}
+                getOptionValue={(d) => d.id}
+                placeholder="Оберіть підрозділ"
+                required
+              />
+            </div>
           </div>
           <div className="modal-action">
             <button className="btn" onClick={()=>createRef.current?.close()}>Скасувати</button>
@@ -246,7 +256,7 @@ export default function EmployeesPage() {
               <input className="input input-bordered" value={edit.position} onChange={(e)=>setEdit(f=>({...f, position: e.target.value}))} />
             </label>
             <label className="form-control md:col-span-2">
-              <span className="label-text">Підрозділ *</span>
+              <span className="label-text">Підрозділ</span>
               <select
                 className="select select-bordered"
                 value={edit.departmentId ?? 0}

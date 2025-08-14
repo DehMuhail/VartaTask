@@ -6,6 +6,7 @@ import { DepartmentsApi } from "../entities/departments/api";
 import { RoomsApi } from "../entities/rooms/api";
 import { AccessRulesApi } from "../entities/accessrules/api";
 import { useLocation } from "react-router-dom";
+import AutocompleteSelect from "../shared/ui/autocompleteselect";
 
 export default function AccessRulesPage() {
   const { hash } = useLocation();
@@ -62,6 +63,22 @@ export default function AccessRulesPage() {
     } catch (e:any) { alert(e.message || "Помилка видалення правила"); }
   }
 
+  const selectedDept = deps.find(d => d.id === depId) ?? null;
+  const selectedRoom = rooms.find(r => r.id === roomId) ?? null;
+
+  const fetchDepartments = async (query: string): Promise<DepartmentReadDTO[]> => {
+    const q = query.trim().toLowerCase();
+    if (!q) return deps;
+    return deps.filter(d => d.name.toLowerCase().includes(q));
+  };
+
+  const fetchRooms = async (query: string): Promise<RoomReadDTO[]> => {
+    const q = query.trim().toLowerCase();
+    if (!q) return rooms;
+    return rooms.filter(r => r.name.toLowerCase().includes(q));
+  };
+
+
   return (
     <section className="max-w-6xl mx-auto">
       <div className="breadcrumbs text-sm"><ul><li>Головна</li><li>Доступ департаментів</li></ul></div>
@@ -117,20 +134,26 @@ export default function AccessRulesPage() {
         <div className="modal-box">
           <h3 className="font-bold text-lg mb-3">Нове правило доступу</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <label className="form-control">
-              <span className="label-text">Підрозділ *</span>
-              <select className="select select-bordered" value={depId} onChange={e=>setDepId(Number(e.target.value))}>
-                <option value={0} disabled>Оберіть підрозділ</option>
-                {deps.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
-              </select>
-            </label>
-            <label className="form-control">
-              <span className="label-text">Приміщення *</span>
-              <select className="select select-bordered" value={roomId} onChange={e=>setRoomId(Number(e.target.value))}>
-                <option value={0} disabled>Оберіть приміщення</option>
-                {rooms.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-              </select>
-            </label>
+            <AutocompleteSelect<DepartmentReadDTO>
+              label="Підрозділ"
+              value={selectedDept}
+              onChange={(d) => setDepId(d ? d.id : 0)}
+              fetchOptions={fetchDepartments}
+              getOptionLabel={(d) => d.name}
+              getOptionValue={(d) => d.id}
+              placeholder="Оберіть підрозділ"
+              required
+            />
+            <AutocompleteSelect<RoomReadDTO>
+              label="Приміщення"
+              value={selectedRoom}
+              onChange={(r) => setRoomId(r ? r.id : 0)}
+              fetchOptions={fetchRooms}
+              getOptionLabel={(r) => r.name}
+              getOptionValue={(r) => r.id}
+              placeholder="Оберіть приміщення"
+              required
+            />
             <label className="label cursor-pointer md:col-span-2">
               <span className="label-text">Дозволено</span>
               <input type="checkbox" className="toggle" checked={allowed} onChange={e=>setAllowed(e.target.checked)} />

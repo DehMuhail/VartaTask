@@ -6,6 +6,7 @@ import { EmployeesApi } from "../entities/employees/api";
 import { RoomsApi } from "../entities/rooms/api";
 import { AccessEventsApi } from "../entities/accessevents/api";
 import { useLocation } from "react-router-dom";
+import AutocompleteSelect from "../shared/ui/autocompleteselect";
 
 function explainReason(status: AccessStatus, reason?: string | null) {
   if (status === "Allowed") return "Доступ дозволено (OK)";
@@ -71,6 +72,27 @@ export default function AccessEventsPage() {
     try { await AccessEventsApi.remove(id); setRows(p => p.filter(x => x.id !== id)); }
     catch (e:any) { alert(e.message || "Помилка видалення події"); }
   }
+
+  const selectedEmployee = employees.find(e => e.id === form.employeeId) ?? null;
+  const selectedRoom = rooms.find(r => r.id === form.roomId) ?? null;
+
+  const employeeLabel = (e: EmployeeReadDTO) =>
+  `${e.secondName} ${e.firstName}${e.thirdName ? ` ${e.thirdName}` : ""}${e.departmentName ? ` — ${e.departmentName}` : ""}`;
+
+  const fetchEmployees = async (query: string): Promise<EmployeeReadDTO[]> => {
+    const ql = query.trim().toLowerCase();
+    if (!ql) return employees;
+    return employees.filter(e => {
+      const fio = [e.secondName, e.firstName, e.thirdName ?? ""].join(" ").toLowerCase();
+      return fio.includes(ql) || (e.departmentName?.toLowerCase().includes(ql) ?? false);
+    });
+  };
+
+    const fetchRooms = async (query: string): Promise<RoomReadDTO[]> => {
+    const ql = query.trim().toLowerCase();
+    if (!ql) return rooms;
+    return rooms.filter(r => r.name.toLowerCase().includes(ql));
+  };
 
   return (
     <section className="max-w-7xl mx-auto">
@@ -141,26 +163,27 @@ export default function AccessEventsPage() {
         <div className="modal-box">
           <h3 className="font-bold text-lg mb-3">Нова подія</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <label className="form-control">
-              <span className="label-text">Співробітник *</span>
-              <select className="select select-bordered" value={form.employeeId}
-                onChange={e=>setForm(f=>({...f, employeeId: Number(e.target.value)}))}
-              >
-                <option value={0} disabled>Оберіть співробітника</option>
-                {employees.map(e => <option key={e.id} value={e.id}>
-                  {`${e.secondName} ${e.firstName}`}{e.thirdName ? ` ${e.thirdName}` : ""} {e.departmentName ? `— ${e.departmentName}` : ""}
-                </option>)}
-              </select>
-            </label>
-            <label className="form-control">
-              <span className="label-text">Приміщення *</span>
-              <select className="select select-bordered" value={form.roomId}
-                onChange={e=>setForm(f=>({...f, roomId: Number(e.target.value)}))}
-              >
-                <option value={0} disabled>Оберіть приміщення</option>
-                {rooms.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-              </select>
-            </label>
+                       <AutocompleteSelect<EmployeeReadDTO>
+              label="Співробітник"
+              value={selectedEmployee}
+              onChange={(e) => setForm(f => ({ ...f, employeeId: e ? e.id : 0 }))}
+              fetchOptions={fetchEmployees}
+              getOptionLabel={employeeLabel}
+              getOptionValue={(e) => e.id}
+              placeholder="Оберіть співробітника"
+              required
+            />
+
+            <AutocompleteSelect<RoomReadDTO>
+              label="Приміщення"
+              value={selectedRoom}
+              onChange={(r) => setForm(f => ({ ...f, roomId: r ? r.id : 0 }))}
+              fetchOptions={fetchRooms}
+              getOptionLabel={(r) => r.name}
+              getOptionValue={(r) => r.id}
+              placeholder="Оберіть приміщення"
+              required
+            />
             <label className="form-control md:col-span-2">
               <span className="label-text">Напрям *</span>
               <div className="join">
